@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:et/main.dart';
 import 'package:et/providers/provider.dart';
 
 void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
   testWidgets('ET App renders main screen correctly', (WidgetTester tester) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(

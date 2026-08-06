@@ -16,27 +16,27 @@ class Display extends StatelessWidget {
     VoidCallback onTap,
   ) {
     double screenWidth = MediaQuery.of(context).size.width;
-    double scale = (screenWidth / 375).clamp(0.8, 1.25);
+    double scale = (screenWidth / 375).clamp(0.7, 1.3);
 
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          margin: EdgeInsets.all(3.5 * scale),
-          padding: EdgeInsets.all(7 * scale),
+          margin: EdgeInsets.all(2.5 * scale),
+          padding: EdgeInsets.symmetric(vertical: 5 * scale, horizontal: 3 * scale),
           decoration: BoxDecoration(
             color: active ? color.withValues(alpha: 0.18) : Colors.white,
-            borderRadius: BorderRadius.circular(12 * scale),
+            borderRadius: BorderRadius.circular(10 * scale),
             border: Border.all(
               color: active ? color : Colors.black26,
               width: active ? 2 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                blurRadius: active ? 6 : 3,
+                blurRadius: active ? 5 : 2,
                 color: active ? color.withValues(alpha: 0.2) : Colors.black12,
-                offset: const Offset(0, 2),
+                offset: const Offset(0, 1),
               ),
             ],
           ),
@@ -48,12 +48,12 @@ class Display extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icon, size: 16 * scale, color: color),
-                    SizedBox(width: 3.5 * scale),
+                    Icon(icon, size: 14 * scale, color: color),
+                    SizedBox(width: 2.5 * scale),
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 13.5 * scale,
+                        fontSize: 12.5 * scale,
                         fontWeight: FontWeight.bold,
                         color: color,
                       ),
@@ -61,13 +61,13 @@ class Display extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 6 * scale),
+              SizedBox(height: 4 * scale),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 6 * scale, horizontal: 3 * scale),
+                padding: EdgeInsets.symmetric(vertical: 4 * scale, horizontal: 2 * scale),
                 decoration: BoxDecoration(
                   color: active ? Colors.white : const Color(0xfff5f5f5),
-                  borderRadius: BorderRadius.circular(8 * scale),
+                  borderRadius: BorderRadius.circular(6 * scale),
                   border: active ? Border.all(color: color.withValues(alpha: 0.3)) : null,
                 ),
                 child: FittedBox(
@@ -76,7 +76,7 @@ class Display extends StatelessWidget {
                     value.isEmpty ? "0" : value,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 23 * scale,
+                      fontSize: 21 * scale,
                       fontWeight: FontWeight.bold,
                       color: active ? color : Colors.black87,
                     ),
@@ -94,14 +94,14 @@ class Display extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.watch<ProductionProvider>();
     double screenWidth = MediaQuery.of(context).size.width;
-    double scale = (screenWidth / 375).clamp(0.8, 1.25);
+    double scale = (screenWidth / 375).clamp(0.7, 1.3);
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 4 * scale),
-      padding: EdgeInsets.all(4 * scale),
+      margin: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 3 * scale),
+      padding: EdgeInsets.all(3 * scale),
       decoration: BoxDecoration(
         color: const Color(0xffeceff1),
-        borderRadius: BorderRadius.circular(16 * scale),
+        borderRadius: BorderRadius.circular(14 * scale),
         boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black12)],
       ),
       child: Row(

@@ -15,6 +15,30 @@ class ProductionProvider extends ChangeNotifier {
   String sample = "";
 
   int currentField = 0;
+  int previousTotal = 0;
+
+  ProductionProvider() {
+    loadPreviousTotal();
+  }
+
+  int get currentTotal {
+    final int g = int.tryParse(good) ?? 0;
+    final int r = int.tryParse(reject) ?? 0;
+    final int qInput = int.tryParse(qa) ?? 0;
+    final int q = qInput * 95;
+    final int s = int.tryParse(sample) ?? 0;
+    return g + r + q + s;
+  }
+
+  Future<void> loadPreviousTotal() async {
+    try {
+      final lastRecord = await DatabaseHelper.instance.getLastProduction();
+      previousTotal = lastRecord?.tested ?? 0;
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error loading previous total: $e");
+    }
+  }
 
   void selectField(int index) {
     if (index >= 0 && index <= 3) {
@@ -155,7 +179,7 @@ class ProductionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ================= Save Data =================
+  // ================= Save & Update Data =================
   Future<void> saveCurrentRecord() async {
     try {
       final int goodValue = int.tryParse(good) ?? 0;
@@ -178,8 +202,21 @@ class ProductionProvider extends ChangeNotifier {
       final id = await DatabaseHelper.instance.insertProduction(production);
 
       debugPrint("Saved record id = $id");
+      await loadPreviousTotal();
     } catch (e, s) {
       debugPrint("SAVE ERROR: $e");
+      debugPrintStack(stackTrace: s);
+    }
+  }
+
+  Future<void> updateProductionRecord(Production production) async {
+    try {
+      debugPrint("Updating production record in DB: ${production.toMap()}");
+      final count = await DatabaseHelper.instance.updateProduction(production);
+      debugPrint("Updated records count = $count");
+      notifyListeners();
+    } catch (e, s) {
+      debugPrint("UPDATE ERROR: $e");
       debugPrintStack(stackTrace: s);
     }
   }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../database/database.dart';
+import '../services/whatsapp_report_service.dart';
+import '../utils/constants.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -19,14 +23,217 @@ class _RecordScreenState extends State<RecordScreen> {
   // Added zoom state
   double userZoom = 1.0;
 
-  double truncateTo2(double value) {
-    return (value * 100).truncate() / 100;
-  }
-
   @override
   void initState() {
     super.initState();
     loadData();
+  }
+
+  void _openWhatsAppReportFlow() {
+    final reworkController = TextEditingController();
+
+    _showWhatsAppInputDialog(
+      selectedShift: "First",
+      reworkController: reworkController,
+    );
+  }
+
+  void _showWhatsAppInputDialog({
+    String selectedShift = "First",
+    required TextEditingController reworkController,
+  }) {
+    String currentShift = selectedShift;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Row(
+                children: [
+                  Icon(Icons.share, color: Colors.green),
+                  SizedBox(width: 8),
+                  Text("WhatsApp Report Details"),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Select Shift:",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: ["First", "Second", "Night"].map((shift) {
+                        bool isSelected = currentShift == shift;
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                            child: ChoiceChip(
+                              label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  shift,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: isSelected ? Colors.white : Colors.black87,
+                                  ),
+                                ),
+                              ),
+                              selected: isSelected,
+                              selectedColor: Colors.green.shade800,
+                              backgroundColor: Colors.grey.shade200,
+                              onSelected: (selected) {
+                                if (selected) {
+                                  setDialogState(() {
+                                    currentShift = shift;
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: reworkController,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: "Rework",
+                        hintText: "Enter Rework details...",
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade800,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+
+                    double overallRejectPercentage = totalTestedGross == 0
+                        ? 0
+                        : truncateTo2((totalRejectGross / totalTestedGross) * 100);
+
+                    String formattedMessage = WhatsAppReportService.generateReportMessage(
+                      date: DateTime.now(),
+                      shiftName: currentShift,
+                      totalTestedGross: totalTestedGross,
+                      overallRejectPercentage: overallRejectPercentage,
+                      productData: productData,
+                      plantData: plantData,
+                      reworkInput: reworkController.text,
+                    );
+
+                    _showWhatsAppPreviewDialog(
+                      formattedMessage: formattedMessage,
+                      selectedShift: currentShift,
+                      reworkController: reworkController,
+                    );
+                  },
+                  child: const Text("Generate WhatsApp Report"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showWhatsAppPreviewDialog({
+    required String formattedMessage,
+    required String selectedShift,
+    required TextEditingController reworkController,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.preview, color: Colors.blue),
+              SizedBox(width: 8),
+              Text("Report Preview"),
+            ],
+          ),
+          content: Container(
+            width: double.maxFinite,
+            constraints: const BoxConstraints(maxHeight: 400),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xfff5f5f5),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.black26),
+            ),
+            child: SingleChildScrollView(
+              child: SelectableText(
+                formattedMessage,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _showWhatsAppInputDialog(
+                  selectedShift: selectedShift,
+                  reworkController: reworkController,
+                );
+              },
+              child: const Text("Back"),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.copy, size: 18),
+              label: const Text("Copy"),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: formattedMessage));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Report copied to clipboard."),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green.shade800,
+                foregroundColor: Colors.white,
+              ),
+              icon: const Icon(Icons.send, size: 18),
+              label: const Text("Share to WhatsApp"),
+              onPressed: () {
+                Share.share(formattedMessage);
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> loadData() async {
@@ -61,17 +268,21 @@ class _RecordScreenState extends State<RecordScreen> {
     }
 
     productData = productMap.values.toList();
-    double testedTotal = 0;
     double rejectTotal = 0;
 
     for (var row in productData) {
-      testedTotal += row["testedGross"];
-      rejectTotal += row["rejectGross"];
+      rejectTotal += (row["rejectGross"] as num).toDouble();
+    }
+
+    final dailyReportData = await DatabaseHelper.instance.getDailyReport();
+    double dailyTested = 0;
+    for (var item in dailyReportData) {
+      dailyTested += (double.tryParse(item["totalTested"]?.toString() ?? "0") ?? 0) / 144;
     }
 
     setState(() {
       plantData = plant;
-      totalTestedGross = truncateTo2(testedTotal);
+      totalTestedGross = truncateTo2(dailyTested);
       totalRejectGross = truncateTo2(rejectTotal);
     });
   }
@@ -123,7 +334,7 @@ class _RecordScreenState extends State<RecordScreen> {
                 columns: const [
                   DataColumn(label: Text("P.Code")),
                   DataColumn(label: Text("Reject Gross")),
-                  DataColumn(label: Text("Q.A Gross")),
+                  DataColumn(label: Text("Q.C Gross")),
                   DataColumn(label: Text("Tested Gross")),
                   DataColumn(label: Text("Reject %")),
                 ],
@@ -138,10 +349,10 @@ class _RecordScreenState extends State<RecordScreen> {
                   return DataRow(
                     cells: [
                       DataCell(Text(item["productCode"].toString())),
-                      DataCell(Text(reject.toStringAsFixed(2))),
-                      DataCell(Text(qaGross.toStringAsFixed(2))),
-                      DataCell(Text(tested.toStringAsFixed(2))),
-                      DataCell(Text("${percentage.toStringAsFixed(2)}%")),
+                      DataCell(Text(formatTruncated2(reject))),
+                      DataCell(Text(formatTruncated2(qaGross))),
+                      DataCell(Text(formatTruncated2(tested))),
+                      DataCell(Text("${formatTruncated2(percentage)}%")),
                     ],
                   );
                 }).toList(),
@@ -190,10 +401,10 @@ class _RecordScreenState extends State<RecordScreen> {
                 ],
                 rows: plantData.map((item) {
                   double tested = truncateTo2(
-                    (item["totalTested"] as num).toDouble() / 144,
+                    ((item["totalTested"] ?? 0) as num).toDouble() / 144,
                   );
                   double reject = truncateTo2(
-                    (item["totalReject"] as num).toDouble() / 144,
+                    ((item["totalReject"] ?? 0) as num).toDouble() / 144,
                   );
                   double percentage = tested == 0
                       ? 0
@@ -203,9 +414,9 @@ class _RecordScreenState extends State<RecordScreen> {
                     cells: [
                       DataCell(Text(item["plant"].toString())),
                       DataCell(Text(item["productCode"].toString())),
-                      DataCell(Text(tested.toStringAsFixed(2))),
-                      DataCell(Text(reject.toStringAsFixed(2))),
-                      DataCell(Text("${percentage.toStringAsFixed(2)}%")),
+                      DataCell(Text(formatTruncated2(tested))),
+                      DataCell(Text(formatTruncated2(reject))),
+                      DataCell(Text("${formatTruncated2(percentage)}%")),
                     ],
                   );
                 }).toList(),
@@ -220,7 +431,7 @@ class _RecordScreenState extends State<RecordScreen> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.8, 1.4) * userZoom;
+    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
     double overallRejectPercentage = totalTestedGross == 0
         ? 0
         : truncateTo2((totalRejectGross / totalTestedGross) * 100);
@@ -232,6 +443,11 @@ class _RecordScreenState extends State<RecordScreen> {
           style: TextStyle(fontSize: 20 * scale),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.share, size: 22 * scale, color: Colors.green.shade400),
+            tooltip: "WhatsApp Report",
+            onPressed: _openWhatsAppReportFlow,
+          ),
           IconButton(
             icon: Icon(Icons.refresh, size: 24 * scale),
             onPressed: loadData,
@@ -286,22 +502,45 @@ class _RecordScreenState extends State<RecordScreen> {
                     ),
                     SizedBox(height: 10 * scale),
                     Text(
-                      "Tested Gross : ${totalTestedGross.toStringAsFixed(2)}",
+                      "Tested Gross : ${formatTruncated2(totalTestedGross)}",
                       style: TextStyle(fontSize: 15 * scale),
                     ),
                     SizedBox(height: 4 * scale),
                     Text(
-                      "Reject Gross : ${totalRejectGross.toStringAsFixed(2)}",
+                      "Reject Gross : ${formatTruncated2(totalRejectGross)}",
                       style: TextStyle(fontSize: 15 * scale),
                     ),
                     SizedBox(height: 4 * scale),
                     Text(
-                      "Reject % : ${overallRejectPercentage.toStringAsFixed(2)}%",
+                      "Reject % : ${formatTruncated2(overallRejectPercentage)}%",
                       style: TextStyle(
                         fontSize: 15 * scale,
                         fontWeight: FontWeight.w600,
                         color: Colors.red.shade700,
                       ),
+                    ),
+                    SizedBox(height: 12 * scale),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green.shade800,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10 * scale),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16 * scale,
+                          vertical: 8 * scale,
+                        ),
+                      ),
+                      icon: Icon(Icons.share, size: 18 * scale),
+                      label: Text(
+                        "WhatsApp Report",
+                        style: TextStyle(
+                          fontSize: 14 * scale,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: _openWhatsAppReportFlow,
                     ),
                   ],
                 ),

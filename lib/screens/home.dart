@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/dropdowns.dart';
 import '../widgets/display.dart';
 import '../widgets/keypad.dart';
+import '../widgets/totals_display.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -10,32 +11,38 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text(
-          "ET",
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/logo.png',
+              height: 32,
+              errorBuilder: (context, error, stackTrace) => const SizedBox(),
+            ),
+            const SizedBox(width: 8),
+            const Text(
+              "ET",
+              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2),
+            ),
+          ],
         ),
         centerTitle: true,
         backgroundColor: Colors.blueGrey.shade900,
         foregroundColor: Colors.white,
         elevation: 2,
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            double calculatedRowHeight = (constraints.maxHeight < 600)
-                ? (constraints.maxHeight * 0.060)
-                : (constraints.maxHeight * 0.10).clamp(40.0, 90.0);
-
-            return Column(
-              children: [
-                const Dropdowns(),
-                const Display(),
-                const Spacer(),
-                Keypad(rowHeight: calculatedRowHeight),
-              ],
-            );
-          },
+      body: const SafeArea(
+        child: Column(
+          children: [
+            Dropdowns(),
+            Display(),
+            TotalsDisplay(),
+            Expanded(
+              child: Keypad(),
+            ),
+          ],
         ),
       ),
     );

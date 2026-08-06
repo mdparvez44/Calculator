@@ -87,6 +87,71 @@ class _InputSheetState extends State<InputSheet> {
     }
   }
 
+  Future<String?> _selectShiftDialog(double scale) async {
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16 * scale),
+          ),
+          title: Text(
+            "Choose your shift",
+            style: TextStyle(
+              fontSize: 16 * scale,
+              fontWeight: FontWeight.bold,
+              color: Colors.blueGrey.shade900,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildShiftOption(ctx, "First", Icons.wb_sunny, Colors.orange.shade800, scale),
+              SizedBox(height: 10 * scale),
+              _buildShiftOption(ctx, "Second", Icons.wb_twilight, Colors.blue.shade800, scale),
+              SizedBox(height: 10 * scale),
+              _buildShiftOption(ctx, "Night", Icons.nights_stay, Colors.indigo.shade900, scale),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, null),
+              child: Text("Cancel", style: TextStyle(fontSize: 14 * scale)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildShiftOption(
+    BuildContext ctx,
+    String shiftName,
+    IconData icon,
+    Color color,
+    double scale,
+  ) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.symmetric(vertical: 12 * scale),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10 * scale),
+          ),
+        ),
+        icon: Icon(icon, size: 20 * scale),
+        label: Text(
+          shiftName,
+          style: TextStyle(fontSize: 16 * scale, fontWeight: FontWeight.bold),
+        ),
+        onPressed: () => Navigator.pop(ctx, shiftName),
+      ),
+    );
+  }
+
   // EXCEL LOGIC
   Future<void> exportToExcel() async {
     if (records.isEmpty) {
@@ -95,6 +160,13 @@ class _InputSheetState extends State<InputSheet> {
       ).showSnackBar(const SnackBar(content: Text("No records to export!")));
       return;
     }
+
+    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    String? selectedShift = await _selectShiftDialog(scale);
+    if (selectedShift == null || selectedShift.isEmpty) {
+      return;
+    }
+
     setState(() => isLoading = true);
     try {
       var excel = Excel.createExcel();
@@ -128,14 +200,25 @@ class _InputSheetState extends State<InputSheet> {
       var fileBytes = excel.save();
       if (fileBytes != null) {
         final directory = await getTemporaryDirectory();
-        String dateStr =
-            "${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}";
-        final filePath = '${directory.path}/Production_Report_$dateStr.xlsx';
+        final now = DateTime.now();
+        String dateStr = "${now.day}-${now.month}-${now.year}";
+        String fileName = "${selectedShift}_$dateStr.xlsx";
+        final filePath = '${directory.path}/$fileName';
         File file = File(filePath);
         await file.writeAsBytes(fileBytes);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Exported successfully: $fileName"),
+              backgroundColor: Colors.green.shade800,
+            ),
+          );
+        }
+
         await Share.shareXFiles([
           XFile(filePath),
-        ], text: "Daily Production Report - $dateStr");
+        ], text: "Production Report ($selectedShift Shift) - $dateStr");
       }
     } catch (e) {
       if (mounted) {
@@ -167,15 +250,26 @@ class _InputSheetState extends State<InputSheet> {
             var row = sheet.rows[i];
             if (row.isEmpty || row[0]?.value == null) continue;
 
-            String machine = row[0]?.value.toString() ?? "";
-            String plant = row[1]?.value.toString() ?? "";
-            String productCode = row[2]?.value.toString() ?? "";
-            int good = int.tryParse(row[3]?.value.toString() ?? "0") ?? 0;
-            int reject = int.tryParse(row[4]?.value.toString() ?? "0") ?? 0;
-            int qa = int.tryParse(row[5]?.value.toString() ?? "0") ?? 0;
-            int sample = int.tryParse(row[6]?.value.toString() ?? "0") ?? 0;
+            String getVal(int index) {
+              if (index < row.length && row[index]?.value != null) {
+                final cellVal = row[index]!.value;
+                if (cellVal is TextCellValue) {
+                  return cellVal.value.text ?? "";
+                }
+                return cellVal.toString();
+              }
+              return "";
+            }
+
+            String machine = getVal(0);
+            String plant = getVal(1);
+            String productCode = getVal(2);
+            int good = int.tryParse(getVal(3)) ?? 0;
+            int reject = int.tryParse(getVal(4)) ?? 0;
+            int qa = int.tryParse(getVal(5)) ?? 0;
+            int sample = int.tryParse(getVal(6)) ?? 0;
             int tested =
-                int.tryParse(row[7]?.value.toString() ?? "0") ??
+                int.tryParse(getVal(7)) ??
                 (good + reject + qa + sample);
 
             Production newRecord = Production(
@@ -226,7 +320,7 @@ class _InputSheetState extends State<InputSheet> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.8, 1.4) * userZoom;
+    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
 
     return Scaffold(
       backgroundColor: const Color(0xffeeeeee),

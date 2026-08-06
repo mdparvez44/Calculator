@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../database/database.dart';
+import '../utils/constants.dart';
 
 class DailyReport extends StatefulWidget {
   const DailyReport({super.key});
@@ -18,10 +19,6 @@ class _DailyReportState extends State<DailyReport> {
   // Added zoom state
   double userZoom = 1.0;
 
-  double truncateTo2(double value) {
-    return (value * 100).truncate() / 100;
-  }
-
   double toDouble(dynamic value) {
     if (value == null) return 0;
     return double.tryParse(value.toString()) ?? 0;
@@ -38,14 +35,16 @@ class _DailyReportState extends State<DailyReport> {
     double tested = 0;
     double reject = 0;
     double qa = 0;
+    double sample = 0;
     double good = 0;
 
     for (var item in result) {
       tested += toDouble(item["totalTested"]) / 144;
       reject += toDouble(item["totalReject"]) / 144;
       qa += toDouble(item["totalQA"] ?? item["totalQ.C"]) / 144;
+      sample += toDouble(item["totalSample"]) / 144;
     }
-    good = truncateTo2(tested) - truncateTo2(reject) - truncateTo2(qa);
+    good = truncateTo2(tested) - truncateTo2(reject) - truncateTo2(qa) - truncateTo2(sample);
 
     setState(() {
       data = result;
@@ -106,7 +105,7 @@ class _DailyReportState extends State<DailyReport> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.8, 1.4) * userZoom;
+    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
     double rejectPercent = totalTested == 0
         ? 0
         : truncateTo2((totalReject / totalTested) * 100);
@@ -193,21 +192,21 @@ class _DailyReportState extends State<DailyReport> {
                         spacing: 4 * scale,
                         runSpacing: 6 * scale,
                         children: [
-                          reportBox("Tested Gross", totalTested.toStringAsFixed(2), scale),
-                          reportBox("Good Gross", totalGood.toStringAsFixed(2), scale),
-                          reportBox("Reject Gross", totalReject.toStringAsFixed(2), scale),
-                          reportBox("Q.C Gross", totalQA.toStringAsFixed(2), scale),
-                          reportBox("Reject %", "${rejectPercent.toStringAsFixed(2)}%", scale),
+                          reportBox("Tested Gross", formatTruncated2(totalTested), scale),
+                          reportBox("Good Gross", formatTruncated2(totalGood), scale),
+                          reportBox("Reject Gross", formatTruncated2(totalReject), scale),
+                          reportBox("Q.C Gross", formatTruncated2(totalQA), scale),
+                          reportBox("Reject %", "${formatTruncated2(rejectPercent)}%", scale),
                         ],
                       );
                     }
                     return Row(
                       children: [
-                        Expanded(child: reportBox("Tested Gross", totalTested.toStringAsFixed(2), scale)),
-                        Expanded(child: reportBox("Good Gross", totalGood.toStringAsFixed(2), scale)),
-                        Expanded(child: reportBox("Reject Gross", totalReject.toStringAsFixed(2), scale)),
-                        Expanded(child: reportBox("Q.C Gross", totalQA.toStringAsFixed(2), scale)),
-                        Expanded(child: reportBox("Reject %", "${rejectPercent.toStringAsFixed(2)}%", scale)),
+                        Expanded(child: reportBox("Tested Gross", formatTruncated2(totalTested), scale)),
+                        Expanded(child: reportBox("Good Gross", formatTruncated2(totalGood), scale)),
+                        Expanded(child: reportBox("Reject Gross", formatTruncated2(totalReject), scale)),
+                        Expanded(child: reportBox("Q.C Gross", formatTruncated2(totalQA), scale)),
+                        Expanded(child: reportBox("Reject %", "${formatTruncated2(rejectPercent)}%", scale)),
                       ],
                     );
                   },
@@ -262,12 +261,12 @@ class _DailyReportState extends State<DailyReport> {
                           DataCell(
                             Text(item["productCodes"]?.toString() ?? ""),
                           ),
-                          DataCell(Text(tested.toStringAsFixed(2))),
-                          DataCell(Text(good.toStringAsFixed(2))),
-                          DataCell(Text(reject.toStringAsFixed(2))),
+                          DataCell(Text(formatTruncated2(tested))),
+                          DataCell(Text(formatTruncated2(good))),
+                          DataCell(Text(formatTruncated2(reject))),
                           const DataCell(Text("")),
-                          DataCell(Text(qa.toStringAsFixed(2))),
-                          DataCell(Text("${percent.toStringAsFixed(2)}%")),
+                          DataCell(Text(formatTruncated2(qa))),
+                          DataCell(Text("${formatTruncated2(percent)}%")),
                         ],
                       );
                     }).toList(),

@@ -48,6 +48,7 @@ class Dropdowns extends StatelessWidget {
                   itemBuilder: (context, index) {
                     String item = items[index];
                     bool isSelected = item == currentValue;
+                    bool isBoldCode = boldProductCodes.contains(item);
 
                     return InkWell(
                       onTap: () {
@@ -78,7 +79,7 @@ class Dropdowns extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: isSelected ? Colors.white : Colors.black87,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: isBoldCode ? FontWeight.w900 : FontWeight.w500,
                                 fontSize: 13 * scale,
                               ),
                             ),
@@ -185,11 +186,116 @@ class Dropdowns extends StatelessWidget {
     );
   }
 
+  Widget _buildPlantGrid(
+    BuildContext context,
+    String currentPlant,
+    Function(String) onSelect,
+    double scale,
+  ) {
+    return Container(
+      margin: EdgeInsets.only(top: 3 * scale),
+      padding: EdgeInsets.symmetric(horizontal: 4 * scale, vertical: 3 * scale),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8 * scale),
+        border: Border.all(color: Colors.black26),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(left: 2 * scale, bottom: 2 * scale),
+            child: Row(
+              children: [
+                Icon(Icons.factory, size: 13 * scale, color: Colors.blueGrey.shade700),
+                SizedBox(width: 4 * scale),
+                Text(
+                  "Plant",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11 * scale,
+                    color: Colors.blueGrey.shade800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _buildPlantRow(["TTK", "A", "B", "C"], currentPlant, onSelect, scale),
+          SizedBox(height: 3 * scale),
+          _buildPlantRow(["D", "E", "F", "G"], currentPlant, onSelect, scale),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlantRow(
+    List<String> items,
+    String currentPlant,
+    Function(String) onSelect,
+    double scale,
+  ) {
+    return Row(
+      children: items.map((plant) {
+        bool isSelected = plant == currentPlant;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2 * scale),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => onSelect(plant),
+                borderRadius: BorderRadius.circular(6 * scale),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  padding: EdgeInsets.symmetric(vertical: 5 * scale),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.blueGrey.shade800
+                        : const Color(0xfff5f5f5),
+                    borderRadius: BorderRadius.circular(6 * scale),
+                    border: Border.all(
+                      color: isSelected
+                          ? Colors.blueGrey.shade900
+                          : Colors.black12,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: Colors.blueGrey.withValues(alpha: 0.3),
+                              blurRadius: 3,
+                              offset: const Offset(0, 1),
+                            )
+                          ]
+                        : null,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      plant,
+                      style: TextStyle(
+                        fontSize: 12.5 * scale,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProductionProvider>();
     double screenWidth = MediaQuery.of(context).size.width;
-    double scale = (screenWidth / 375).clamp(0.8, 1.25);
+    double scale = (screenWidth / 375).clamp(0.7, 1.3);
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 4 * scale),
@@ -201,6 +307,7 @@ class Dropdowns extends StatelessWidget {
       ),
       child: Column(
         children: [
+          // Top Row: Machine Serial (Left) & Product Code (Right)
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,28 +351,25 @@ class Dropdowns extends StatelessWidget {
                 ),
                 SizedBox(width: 4 * scale),
                 Expanded(
-                  flex: 4,
+                  flex: 5,
                   child: dropBox(
                     context,
-                    "Plant",
-                    p.plant,
-                    plants,
-                    Icons.factory,
-                    (value) => p.changePlant(value),
+                    "Product Code",
+                    p.productCode,
+                    productCodes,
+                    Icons.qr_code,
+                    (value) => p.changeProduct(value),
                     scale,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 4 * scale),
-          dropBox(
+          // Bottom Row: Permanent Plant Selection Grid (TTK, A, B, C / D, E, F, G)
+          _buildPlantGrid(
             context,
-            "Product Code",
-            p.productCode,
-            productCodes,
-            Icons.qr_code,
-            (value) => p.changeProduct(value),
+            p.plant,
+            (value) => p.changePlant(value),
             scale,
           ),
         ],

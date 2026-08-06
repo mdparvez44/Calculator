@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../database/database.dart';
 import '../models/production.dart';
+import '../providers/provider.dart';
 import '../utils/constants.dart';
 
 class EditRecord extends StatefulWidget {
@@ -53,47 +55,61 @@ class _EditRecordState extends State<EditRecord> {
     );
   }
 
+  int _parseNonNegative(String text) {
+    int val = int.tryParse(text) ?? 0;
+    return val < 0 ? 0 : val;
+  }
+
   int get tested {
-    int good = int.tryParse(goodController.text) ?? 0;
+    int good = _parseNonNegative(goodController.text);
+    int reject = _parseNonNegative(rejectController.text);
+    int qa = _parseNonNegative(qaController.text);
+    int sample = _parseNonNegative(sampleController.text);
 
-    int reject = int.tryParse(rejectController.text) ?? 0;
-
-    int qa = int.tryParse(qaController.text) ?? 0;
-
-    return good + reject + qa;
+    return good + reject + qa + sample;
   }
 
   Future<void> updateRecord() async {
-    int good = int.tryParse(goodController.text) ?? 0;
+    int oldSample = widget.production.sample;
+    int good = _parseNonNegative(goodController.text);
+    int reject = _parseNonNegative(rejectController.text);
+    int qa = _parseNonNegative(qaController.text);
+    int sample = _parseNonNegative(sampleController.text);
 
-    int reject = int.tryParse(rejectController.text) ?? 0;
-
-    int qa = int.tryParse(qaController.text) ?? 0;
-
-    int sample = int.tryParse(sampleController.text) ?? 0;
+    // Debugging - Before update
+    debugPrint("Before update:");
+    debugPrint("Old Sample: $oldSample");
+    debugPrint("New Sample: $sample");
 
     Production updated = Production(
       id: widget.production.id,
-
       machine: machine,
-
       plant: plant,
-
       productCode: productCode,
-
       good: good,
-
       reject: reject,
-
       qa: qa,
-
       sample: sample,
-
-      // sample not included
-      tested: good + reject + qa,
+      tested: good + reject + qa + sample,
     );
 
-    await DatabaseHelper.instance.updateProduction(updated);
+    // Debugging - During SQL update
+    debugPrint("During SQL update: ${updated.toMap()}");
+
+    // Pass update through Provider and Database
+    final provider = context.read<ProductionProvider>();
+    await provider.updateProductionRecord(updated);
+
+    // Debugging - After update
+    if (widget.production.id != null) {
+      final dbRecords = await DatabaseHelper.instance.getAllProductions();
+      final updatedRecordInDb = dbRecords.firstWhere(
+        (r) => r.id == widget.production.id,
+        orElse: () => updated,
+      );
+      debugPrint("After update:");
+      debugPrint("Read record from DB - Sample: ${updatedRecordInDb.sample}");
+    }
 
     if (mounted) {
       Navigator.pop(context);
@@ -122,10 +138,15 @@ class _EditRecordState extends State<EditRecord> {
         ),
 
         items: items.map((e) {
+          bool isBoldCode = boldProductCodes.contains(e);
           return DropdownMenuItem(
             value: e,
-
-            child: Text(e, style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              e,
+              style: TextStyle(
+                fontWeight: isBoldCode ? FontWeight.w900 : FontWeight.normal,
+              ),
+            ),
           );
         }).toList(),
 

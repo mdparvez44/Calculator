@@ -89,6 +89,19 @@ tested INTEGER
 
     return result.map((e) => Production.fromMap(e)).toList();
   }
+
+  Future<Production?> getLastProduction() async {
+    final db = await database;
+    final result = await db.query(
+      "production",
+      orderBy: "id DESC",
+      limit: 1,
+    );
+    if (result.isNotEmpty) {
+      return Production.fromMap(result.first);
+    }
+    return null;
+  }
   //---------------------------------------------
   // Update Record
   //---------------------------------------------
@@ -142,35 +155,24 @@ ORDER BY
     final db = await database;
 
     final result = await db.rawQuery('''
-
 SELECT
-
-machine,
-
-GROUP_CONCAT(DISTINCT productCode) as productCodes,
-
-SUM(
- good +
- reject +
- qa +
- sample
-) as totalTested,
-
-SUM(good) as totalGood,
-
-SUM(reject) as totalReject,
-
-SUM(qa) as totalQA
-
-
+  machine,
+  GROUP_CONCAT(DISTINCT productCode) as productCodes,
+  SUM(
+   good +
+   reject +
+   qa +
+   sample
+  ) as totalTested,
+  SUM(good) as totalGood,
+  SUM(reject) as totalReject,
+  SUM(qa) as totalQA,
+  SUM(sample) as totalSample
 FROM production
-
-
 GROUP BY machine
-
-ORDER BY machine
-
-
+ORDER BY
+  SUBSTR(machine, 1, 1) ASC,
+  CAST(SUBSTR(machine, 2) AS INTEGER) ASC
 ''');
 
     return result;

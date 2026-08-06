@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../database/database.dart';
+import '../utils/constants.dart';
 
 class GrossScreen extends StatefulWidget {
   const GrossScreen({super.key});
@@ -11,6 +12,7 @@ class GrossScreen extends StatefulWidget {
 class _GrossScreenState extends State<GrossScreen> {
   List<Map<String, dynamic>> data = [];
   int totalTested = 0;
+  double totalTestedGross = 0;
 
   // Added zoom state
   double userZoom = 1.0;
@@ -25,19 +27,20 @@ class _GrossScreenState extends State<GrossScreen> {
     final result = await DatabaseHelper.instance.getMachineGross();
     int tested = 0;
     for (var item in result) {
-      tested += (item["totalTested"] ?? 0) as int;
+      tested += ((item["totalTested"] ?? 0) as num).toInt();
     }
     setState(() {
       data = result;
       totalTested = tested;
+      totalTestedGross = truncateTo2(tested / 144);
     });
   }
 
   Widget summaryBox(String title, String value, IconData icon, double scale) {
     return Expanded(
       child: Container(
-        margin: EdgeInsets.all(4 * scale),
-        padding: EdgeInsets.all(8 * scale),
+        margin: EdgeInsets.all(3 * scale),
+        padding: EdgeInsets.all(6 * scale),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10 * scale),
@@ -45,8 +48,8 @@ class _GrossScreenState extends State<GrossScreen> {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 24 * scale),
-            SizedBox(height: 5 * scale),
+            Icon(icon, size: 22 * scale),
+            SizedBox(height: 4 * scale),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -59,7 +62,7 @@ class _GrossScreenState extends State<GrossScreen> {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 16 * scale,
+                  fontSize: 15 * scale,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -83,7 +86,7 @@ class _GrossScreenState extends State<GrossScreen> {
   @override
   Widget build(BuildContext context) {
     // Multiply base scale by our userZoom
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.8, 1.4) * userZoom;
+    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
 
     return Scaffold(
       backgroundColor: const Color(0xffeeeeee),
@@ -142,6 +145,12 @@ class _GrossScreenState extends State<GrossScreen> {
                   Icons.check_circle,
                   scale,
                 ),
+                summaryBox(
+                  "Tested Gross",
+                  formatTruncated2(totalTestedGross),
+                  Icons.calculate,
+                  scale,
+                ),
               ],
             ),
           ),
@@ -176,11 +185,13 @@ class _GrossScreenState extends State<GrossScreen> {
                           columns: [
                             DataColumn(label: header("Machine", scale)),
                             DataColumn(label: header("Tested", scale)),
+                            DataColumn(label: header("Gross", scale)),
                           ],
                           rows: data.asMap().entries.map((entry) {
                             int index = entry.key;
                             var item = entry.value;
-                            int tested = item["totalTested"] ?? 0;
+                            int tested = ((item["totalTested"] ?? 0) as num).toInt();
+                            double gross = truncateTo2(tested / 144);
 
                             return DataRow(
                               color: WidgetStateProperty.resolveWith<Color?>((
@@ -221,6 +232,7 @@ class _GrossScreenState extends State<GrossScreen> {
                                   ),
                                 ),
                                 DataCell(Text(tested.toString())),
+                                DataCell(Text(formatTruncated2(gross))),
                               ],
                             );
                           }).toList(),
