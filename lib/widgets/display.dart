@@ -24,7 +24,8 @@ class Display extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           margin: EdgeInsets.all(2.5 * scale),
-          padding: EdgeInsets.symmetric(vertical: 5 * scale, horizontal: 3 * scale),
+          padding:
+              EdgeInsets.symmetric(vertical: 5 * scale, horizontal: 3 * scale),
           decoration: BoxDecoration(
             color: active ? color.withValues(alpha: 0.18) : Colors.white,
             borderRadius: BorderRadius.circular(10 * scale),
@@ -64,11 +65,14 @@ class Display extends StatelessWidget {
               SizedBox(height: 4 * scale),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 4 * scale, horizontal: 2 * scale),
+                padding: EdgeInsets.symmetric(
+                    vertical: 4 * scale, horizontal: 2 * scale),
                 decoration: BoxDecoration(
                   color: active ? Colors.white : const Color(0xfff5f5f5),
                   borderRadius: BorderRadius.circular(6 * scale),
-                  border: active ? Border.all(color: color.withValues(alpha: 0.3)) : null,
+                  border: active
+                      ? Border.all(color: color.withValues(alpha: 0.3))
+                      : null,
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

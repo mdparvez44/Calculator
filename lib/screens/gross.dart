@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../database/database.dart';
 import '../utils/constants.dart';
+import '../widgets/report_navigation.dart';
+import 'daily.dart';
+import 'record.dart';
 
 class GrossScreen extends StatefulWidget {
   const GrossScreen({super.key});
@@ -29,6 +33,7 @@ class _GrossScreenState extends State<GrossScreen> {
     for (var item in result) {
       tested += ((item["totalTested"] ?? 0) as num).toInt();
     }
+    if (!mounted) return;
     setState(() {
       data = result;
       totalTested = tested;
@@ -86,7 +91,8 @@ class _GrossScreenState extends State<GrossScreen> {
   @override
   Widget build(BuildContext context) {
     // Multiply base scale by our userZoom
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    double scale =
+        (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
 
     return Scaffold(
       backgroundColor: const Color(0xffeeeeee),
@@ -101,6 +107,26 @@ class _GrossScreenState extends State<GrossScreen> {
             onPressed: loadGross,
           ),
         ],
+      ),
+      bottomNavigationBar: ReportNavigationBar(
+        previousLabel: "Daily Report",
+        nextLabel: "Record",
+        onPrevious: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const DailyReport(),
+            ),
+          );
+        },
+        onNext: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const RecordScreen(),
+            ),
+          );
+        },
       ),
       // Zoom Controls
       floatingActionButton: Column(
@@ -190,7 +216,8 @@ class _GrossScreenState extends State<GrossScreen> {
                           rows: data.asMap().entries.map((entry) {
                             int index = entry.key;
                             var item = entry.value;
-                            int tested = ((item["totalTested"] ?? 0) as num).toInt();
+                            int tested =
+                                ((item["totalTested"] ?? 0) as num).toInt();
                             double gross = truncateTo2(tested / 144);
 
                             return DataRow(
@@ -212,9 +239,9 @@ class _GrossScreenState extends State<GrossScreen> {
                                             Colors.blueGrey.shade100,
                                         child: Text(
                                           item["machine"].toString().substring(
-                                            0,
-                                            1,
-                                          ),
+                                                0,
+                                                1,
+                                              ),
                                           style: TextStyle(
                                             fontSize: 12 * scale,
                                             color: Colors.black87,

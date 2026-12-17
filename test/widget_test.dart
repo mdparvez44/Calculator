@@ -9,7 +9,8 @@ void main() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   });
-  testWidgets('ET App renders main screen correctly', (WidgetTester tester) async {
+  testWidgets('ET App renders main screen correctly',
+      (WidgetTester tester) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => ProductionProvider(),

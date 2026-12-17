@@ -1,47 +1,37 @@
-const List<String> machines = [
+import '../services/settings_service.dart';
+
+const List<String> defaultMachines = [
   "A1",
   "A2",
-
   "B1",
   "B2",
-
   "C1",
   "C2",
-
   "D1",
   "D2",
-
   "E1",
   "E2",
-
   "F1",
   "F2",
-
   "G1",
   "G2",
-
   "H1",
   "H2",
-
   "I1",
   "I2",
-
   "J1",
   "J2",
-
   "K1",
   "K2",
-
   "L1",
   "L2",
-
   "M1",
   "M2",
 ];
 
-const List<String> plants = ["TTK", "A", "B", "C", "D", "E", "F", "G"];
+const List<String> defaultPlants = ["TTK", "A", "B", "C", "D", "E", "F", "G"];
 
-const List<String> productCodes = [
+const List<String> defaultProductCodes = [
   "N53PM",
   "N53RM",
   "N40UM",
@@ -77,6 +67,18 @@ const List<String> productCodes = [
   "B53PM",
   "Y49PM",
 ];
+
+List<String> get machines => SettingsService.instance.isInitialized
+    ? SettingsService.instance.machines
+    : defaultMachines;
+
+List<String> get plants => SettingsService.instance.isInitialized
+    ? SettingsService.instance.plants
+    : defaultPlants;
+
+List<String> get productCodes => SettingsService.instance.isInitialized
+    ? SettingsService.instance.productCodes
+    : defaultProductCodes;
 
 const Set<String> boldProductCodes = {
   "N53PM",

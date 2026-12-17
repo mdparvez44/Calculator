@@ -16,12 +16,42 @@ void main() {
     ];
 
     final plantData = [
-      {"plant": "A", "productCode": "N53RM", "totalTested": 14400, "totalReject": 1070},
-      {"plant": "B", "productCode": "N53RM", "totalTested": 14400, "totalReject": 1760},
-      {"plant": "C", "productCode": "N53RM", "totalTested": 14400, "totalReject": 1628},
-      {"plant": "E", "productCode": "N49PM", "totalTested": 14400, "totalReject": 1814},
-      {"plant": "F", "productCode": "N49PM", "totalTested": 14400, "totalReject": 704},
-      {"plant": "G", "productCode": "R53DRM", "totalTested": 14400, "totalReject": 1268},
+      {
+        "plant": "A",
+        "productCode": "N53RM",
+        "totalTested": 14400,
+        "totalReject": 1070
+      },
+      {
+        "plant": "B",
+        "productCode": "N53RM",
+        "totalTested": 14400,
+        "totalReject": 1760
+      },
+      {
+        "plant": "C",
+        "productCode": "N53RM",
+        "totalTested": 14400,
+        "totalReject": 1628
+      },
+      {
+        "plant": "E",
+        "productCode": "N49PM",
+        "totalTested": 14400,
+        "totalReject": 1814
+      },
+      {
+        "plant": "F",
+        "productCode": "N49PM",
+        "totalTested": 14400,
+        "totalReject": 704
+      },
+      {
+        "plant": "G",
+        "productCode": "R53DRM",
+        "totalTested": 14400,
+        "totalReject": 1268
+      },
     ];
 
     String result = WhatsAppReportService.generateReportMessage(
@@ -35,8 +65,12 @@ void main() {
     );
 
     expect(result, contains("*03/08/26*"));
-    expect(result, contains("ET total tested Qty in First shift is= ${formatTruncated2(totalTestedGross)}grs"));
-    expect(result, contains("Rejection%= ${formatTruncated2(overallRejectPercentage)}%"));
+    expect(
+        result,
+        contains(
+            "ET total tested Qty in First shift is= ${formatTruncated2(totalTestedGross)}grs"));
+    expect(result,
+        contains("Rejection%= ${formatTruncated2(overallRejectPercentage)}%"));
     expect(result, contains("N53RM= 8.64%"));
     expect(result, contains("(TTK) N53PM= 5.20%"));
     expect(result, contains("*ET rejection% details (plant wise )*"));

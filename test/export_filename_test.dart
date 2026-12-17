@@ -6,7 +6,9 @@ String generateExportFileName(String shift, DateTime date) {
 }
 
 void main() {
-  test('Export Filename Generator follows Shift_D-M-YYYY.xlsx format without leading zeros', () {
+  test(
+      'Export Filename Generator follows Shift_D-M-YYYY.xlsx format without leading zeros',
+      () {
     // Single digit day and month: 3 August 2026
     DateTime date1 = DateTime(2026, 8, 3);
     expect(generateExportFileName("First", date1), "First_3-8-2026.xlsx");

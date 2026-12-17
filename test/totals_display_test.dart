@@ -33,7 +33,8 @@ void main() {
     expect(provider.currentTotal, 0);
   });
 
-  testWidgets('TotalsDisplay widget renders numbers without text headings', (WidgetTester tester) async {
+  testWidgets('TotalsDisplay widget renders numbers without text headings',
+      (WidgetTester tester) async {
     final provider = ProductionProvider();
 
     await tester.pumpWidget(

@@ -55,6 +55,15 @@ class _EditRecordState extends State<EditRecord> {
     );
   }
 
+  @override
+  void dispose() {
+    goodController.dispose();
+    rejectController.dispose();
+    qaController.dispose();
+    sampleController.dispose();
+    super.dispose();
+  }
+
   int _parseNonNegative(String text) {
     int val = int.tryParse(text) ?? 0;
     return val < 0 ? 0 : val;
@@ -123,21 +132,18 @@ class _EditRecordState extends State<EditRecord> {
     Function(String) change,
     IconData icon,
   ) {
+    final effectiveItems = items.contains(value) ? items : [value, ...items];
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
-
       child: DropdownButtonFormField<String>(
-        initialValue: items.contains(value) ? value : items.first,
-
+        initialValue: value,
         decoration: InputDecoration(
           labelText: title,
-
           prefixIcon: Icon(icon),
-
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
-
-        items: items.map((e) {
+        items: effectiveItems.map((e) {
           bool isBoldCode = boldProductCodes.contains(e);
           return DropdownMenuItem(
             value: e,
@@ -149,7 +155,6 @@ class _EditRecordState extends State<EditRecord> {
             ),
           );
         }).toList(),
-
         onChanged: (v) {
           if (v != null) {
             setState(() {
@@ -169,21 +174,15 @@ class _EditRecordState extends State<EditRecord> {
   ) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
-
       child: TextField(
         controller: controller,
-
         keyboardType: TextInputType.number,
-
         onChanged: (v) {
           setState(() {});
         },
-
         decoration: InputDecoration(
           labelText: title,
-
           prefixIcon: Icon(icon, color: color),
-
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
@@ -194,9 +193,7 @@ class _EditRecordState extends State<EditRecord> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xffeeeeee),
-
       appBar: AppBar(title: const Text("Edit Production Record")),
-
       body: Center(
         child: SingleChildScrollView(
           child: Container(
@@ -207,91 +204,67 @@ class _EditRecordState extends State<EditRecord> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              boxShadow: const [BoxShadow(blurRadius: 10, color: Colors.black12)],
+              boxShadow: const [
+                BoxShadow(blurRadius: 10, color: Colors.black12)
+              ],
             ),
-
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-
               children: [
                 const Text(
                   "Record Details",
-
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
-
                 const SizedBox(height: 15),
-
                 dropdown("Machine", machine, machines, (v) {
                   machine = v;
                 }, Icons.precision_manufacturing),
-
                 dropdown("Plant", plant, plants, (v) {
                   plant = v;
                 }, Icons.factory),
-
                 dropdown("Product Code", productCode, productCodes, (v) {
                   productCode = v;
                 }, Icons.qr_code),
-
                 const Divider(height: 30),
-
                 input("Good", goodController, Icons.check_circle, Colors.green),
-
                 input("Reject", rejectController, Icons.cancel, Colors.red),
-
                 input("Q.C", qaController, Icons.science, Colors.blue),
-
                 input(
                   "Sample",
                   sampleController,
                   Icons.inventory,
                   Colors.orange,
                 ),
-
                 Container(
                   margin: const EdgeInsets.only(top: 15),
-
                   padding: const EdgeInsets.all(15),
-
                   decoration: BoxDecoration(
                     color: Colors.blueGrey.shade50,
-
                     borderRadius: BorderRadius.circular(12),
                   ),
-
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
                     children: [
                       const Text(
                         "Tested",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-
                       Text(
                         tested.toString(),
-
                         style: const TextStyle(
                           fontSize: 22,
-
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 25),
-
                 SizedBox(
                   width: double.infinity,
-
                   height: 55,
-
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.save),
-
                     label: const Text(
                       "UPDATE RECORD",
                       style: TextStyle(
@@ -299,7 +272,6 @@ class _EditRecordState extends State<EditRecord> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
                     onPressed: updateRecord,
                   ),
                 ),

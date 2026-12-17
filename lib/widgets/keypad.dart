@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:weight/screens/home_screen.dart' as weight_app;
 
 import '../providers/provider.dart';
 import '../screens/daily.dart';
 import '../screens/gross.dart';
 import '../screens/input.dart';
 import '../screens/record.dart';
+
+final ThemeData _weightTheme = ThemeData(
+  useMaterial3: true,
+  brightness: Brightness.dark,
+  scaffoldBackgroundColor: const Color(0xFF0A0E17),
+  colorScheme: const ColorScheme.dark(
+    primary: Color(0xFF06B6D4),
+    surface: Color(0xFF131B2E),
+    surfaceContainer: Color(0xFF182238),
+    onSurface: Colors.white,
+  ),
+  textTheme: ThemeData.dark().textTheme,
+);
 
 class Keypad extends StatelessWidget {
   final double? rowHeight;
@@ -45,10 +59,18 @@ class Keypad extends StatelessWidget {
               provider.deleteOne();
             } else if (text == "C") {
               provider.clearCurrent();
-            } else if (text == "AC") {
-              provider.clearAll();
             } else if (text == "✔") {
               await provider.nextField();
+            } else if (text == "W") {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Theme(
+                    data: _weightTheme,
+                    child: const weight_app.HomeScreen(),
+                  ),
+                ),
+              );
             } else if (text == "G") {
               Navigator.push(
                 context,
@@ -121,8 +143,10 @@ class Keypad extends StatelessWidget {
         double hPadding = (availableWidth * 0.015).clamp(2.0, 8.0);
 
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: hPadding, vertical: vPadding),
-          margin: EdgeInsets.symmetric(horizontal: hPadding, vertical: 2 * scale),
+          padding:
+              EdgeInsets.symmetric(horizontal: hPadding, vertical: vPadding),
+          margin:
+              EdgeInsets.symmetric(horizontal: hPadding, vertical: 2 * scale),
           decoration: BoxDecoration(
             color: const Color(0xff263238),
             borderRadius: BorderRadius.circular(16 * scale),
@@ -130,65 +154,79 @@ class Keypad extends StatelessWidget {
           ),
           child: Column(
             children: [
-              // Row 1: Actions Bar (Clear All, Clear, Backspace, Submit)
-              row(context, [
-                button(
+              // Row 1: Actions Bar (W, Clear, Backspace, Submit)
+              row(
                   context,
-                  "AC",
-                  scale,
-                  color: Colors.red.shade700,
-                  icon: Icons.delete_sweep,
-                ),
-                button(
-                  context,
-                  "C",
-                  scale,
-                  color: Colors.orange.shade700,
-                  icon: Icons.clear,
-                ),
-                button(
-                  context,
-                  "X",
-                  scale,
-                  color: Colors.orange.shade700,
-                  icon: Icons.backspace,
-                ),
-                button(
-                  context,
-                  "✔",
-                  scale,
-                  color: Colors.green.shade800,
-                  icon: Icons.check_circle,
-                ),
-              ], scale),
+                  [
+                    button(
+                      context,
+                      "W",
+                      scale,
+                      color: Colors.blue.shade900,
+                    ),
+                    button(
+                      context,
+                      "C",
+                      scale,
+                      color: Colors.orange.shade700,
+                      icon: Icons.clear,
+                    ),
+                    button(
+                      context,
+                      "X",
+                      scale,
+                      color: Colors.orange.shade700,
+                      icon: Icons.backspace,
+                    ),
+                    button(
+                      context,
+                      "✔",
+                      scale,
+                      color: Colors.green.shade800,
+                      icon: Icons.check_circle,
+                    ),
+                  ],
+                  scale),
               // Row 2: 7, 8, 9 & Input Sheet
-              row(context, [
-                button(context, "7", scale),
-                button(context, "8", scale),
-                button(context, "9", scale),
-                button(context, "I", scale, color: Colors.blue.shade700),
-              ], scale),
+              row(
+                  context,
+                  [
+                    button(context, "7", scale),
+                    button(context, "8", scale),
+                    button(context, "9", scale),
+                    button(context, "I", scale, color: Colors.blue.shade700),
+                  ],
+                  scale),
               // Row 3: 4, 5, 6 & Gross Screen
-              row(context, [
-                button(context, "4", scale),
-                button(context, "5", scale),
-                button(context, "6", scale),
-                button(context, "G", scale, color: Colors.green.shade700),
-              ], scale),
+              row(
+                  context,
+                  [
+                    button(context, "4", scale),
+                    button(context, "5", scale),
+                    button(context, "6", scale),
+                    button(context, "G", scale, color: Colors.green.shade700),
+                  ],
+                  scale),
               // Row 4: 1, 2, 3 & Record Screen
-              row(context, [
-                button(context, "1", scale),
-                button(context, "2", scale),
-                button(context, "3", scale),
-                button(context, "R", scale, color: Colors.purple.shade700),
-              ], scale),
+              row(
+                  context,
+                  [
+                    button(context, "1", scale),
+                    button(context, "2", scale),
+                    button(context, "3", scale),
+                    button(context, "R", scale, color: Colors.purple.shade700),
+                  ],
+                  scale),
               // Row 5: 0, 00, 000 & Daily Report
-              row(context, [
-                button(context, "0", scale),
-                button(context, "00", scale),
-                button(context, "000", scale),
-                button(context, "D", scale, color: Colors.teal.shade700),
-              ], scale),
+              row(
+                  context,
+                  [
+                    button(context, "0", scale),
+                    button(context, "00", scale),
+                    button(context, "000", scale),
+                    button(context, "D", scale, color: Colors.teal.shade700),
+                  ],
+                  scale),
             ],
           ),
         );

@@ -5,6 +5,9 @@ import 'package:share_plus/share_plus.dart';
 import '../database/database.dart';
 import '../services/whatsapp_report_service.dart';
 import '../utils/constants.dart';
+import '../widgets/report_navigation.dart';
+import 'daily.dart';
+import 'gross.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -76,7 +79,8 @@ class _RecordScreenState extends State<RecordScreen> {
                         bool isSelected = currentShift == shift;
                         return Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 2.0),
                             child: ChoiceChip(
                               label: FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -84,7 +88,9 @@ class _RecordScreenState extends State<RecordScreen> {
                                   shift,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: isSelected ? Colors.white : Colors.black87,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black87,
                                   ),
                                 ),
                               ),
@@ -131,9 +137,11 @@ class _RecordScreenState extends State<RecordScreen> {
 
                     double overallRejectPercentage = totalTestedGross == 0
                         ? 0
-                        : truncateTo2((totalRejectGross / totalTestedGross) * 100);
+                        : truncateTo2(
+                            (totalRejectGross / totalTestedGross) * 100);
 
-                    String formattedMessage = WhatsAppReportService.generateReportMessage(
+                    String formattedMessage =
+                        WhatsAppReportService.generateReportMessage(
                       date: DateTime.now(),
                       shiftName: currentShift,
                       totalTestedGross: totalTestedGross,
@@ -277,9 +285,11 @@ class _RecordScreenState extends State<RecordScreen> {
     final dailyReportData = await DatabaseHelper.instance.getDailyReport();
     double dailyTested = 0;
     for (var item in dailyReportData) {
-      dailyTested += (double.tryParse(item["totalTested"]?.toString() ?? "0") ?? 0) / 144;
+      dailyTested +=
+          (double.tryParse(item["totalTested"]?.toString() ?? "0") ?? 0) / 144;
     }
 
+    if (!mounted) return;
     setState(() {
       plantData = plant;
       totalTestedGross = truncateTo2(dailyTested);
@@ -342,9 +352,8 @@ class _RecordScreenState extends State<RecordScreen> {
                   double tested = item["testedGross"];
                   double reject = item["rejectGross"];
                   double qaGross = item["Q.C Gross"];
-                  double percentage = tested == 0
-                      ? 0
-                      : truncateTo2((reject / tested) * 100);
+                  double percentage =
+                      tested == 0 ? 0 : truncateTo2((reject / tested) * 100);
 
                   return DataRow(
                     cells: [
@@ -406,9 +415,8 @@ class _RecordScreenState extends State<RecordScreen> {
                   double reject = truncateTo2(
                     ((item["totalReject"] ?? 0) as num).toDouble() / 144,
                   );
-                  double percentage = tested == 0
-                      ? 0
-                      : truncateTo2((reject / tested) * 100);
+                  double percentage =
+                      tested == 0 ? 0 : truncateTo2((reject / tested) * 100);
 
                   return DataRow(
                     cells: [
@@ -431,7 +439,8 @@ class _RecordScreenState extends State<RecordScreen> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    double scale =
+        (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
     double overallRejectPercentage = totalTestedGross == 0
         ? 0
         : truncateTo2((totalRejectGross / totalTestedGross) * 100);
@@ -444,7 +453,8 @@ class _RecordScreenState extends State<RecordScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.share, size: 22 * scale, color: Colors.green.shade400),
+            icon: Icon(Icons.share,
+                size: 22 * scale, color: Colors.green.shade400),
             tooltip: "WhatsApp Report",
             onPressed: _openWhatsAppReportFlow,
           ),
@@ -453,6 +463,26 @@ class _RecordScreenState extends State<RecordScreen> {
             onPressed: loadData,
           ),
         ],
+      ),
+      bottomNavigationBar: ReportNavigationBar(
+        previousLabel: "Gross",
+        nextLabel: "Daily Report",
+        onPrevious: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const GrossScreen(),
+            ),
+          );
+        },
+        onNext: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const DailyReport(),
+            ),
+          );
+        },
       ),
       // Zoom Controls
       floatingActionButton: Column(

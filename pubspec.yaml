@@ -20,6 +20,10 @@ dependencies:
   sqflite_common_ffi: ^2.3.0
   file_picker: ^8.0.0
   path_provider: ^2.1.0
+  google_fonts: ^6.1.0
+  shared_preferences: ^2.2.2
+  weight:
+    path: ./weight
 
 dev_dependencies:
   flutter_test:

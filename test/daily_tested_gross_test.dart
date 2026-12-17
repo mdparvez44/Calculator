@@ -10,7 +10,8 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  test('DailyReport and RecordScreen calculate identical Total Tested Gross', () async {
+  test('DailyReport and RecordScreen calculate identical Total Tested Gross',
+      () async {
     final dbHelper = DatabaseHelper.instance;
     await dbHelper.deleteAllProductions();
 
@@ -52,7 +53,8 @@ void main() {
     final dailyResult = await dbHelper.getDailyReport();
     double dailyTested = 0;
     for (var item in dailyResult) {
-      dailyTested += (double.tryParse(item["totalTested"].toString()) ?? 0) / 144;
+      dailyTested +=
+          (double.tryParse(item["totalTested"].toString()) ?? 0) / 144;
     }
     double dailyReportTestedGross = truncateTo2(dailyTested);
 
@@ -60,7 +62,8 @@ void main() {
     final recordDailyResult = await dbHelper.getDailyReport();
     double recordTested = 0;
     for (var item in recordDailyResult) {
-      recordTested += (double.tryParse(item["totalTested"].toString()) ?? 0) / 144;
+      recordTested +=
+          (double.tryParse(item["totalTested"].toString()) ?? 0) / 144;
     }
     double recordScreenTestedGross = truncateTo2(recordTested);
 

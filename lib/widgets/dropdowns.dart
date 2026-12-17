@@ -21,7 +21,8 @@ class Dropdowns extends StatelessWidget {
         return LayoutBuilder(
           builder: (context, constraints) {
             double dialogWidth = constraints.maxWidth;
-            int crossAxisCount = dialogWidth > 600 ? 5 : (dialogWidth > 400 ? 4 : 3);
+            int crossAxisCount =
+                dialogWidth > 600 ? 5 : (dialogWidth > 400 ? 4 : 3);
 
             return AlertDialog(
               shape: RoundedRectangleBorder(
@@ -29,7 +30,8 @@ class Dropdowns extends StatelessWidget {
               ),
               title: Text(
                 "Select $title",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18 * scale),
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 18 * scale),
               ),
               content: Container(
                 width: double.maxFinite,
@@ -73,13 +75,17 @@ class Dropdowns extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4 * scale),
+                            padding:
+                                EdgeInsets.symmetric(horizontal: 4 * scale),
                             child: Text(
                               item,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : Colors.black87,
-                                fontWeight: isBoldCode ? FontWeight.w900 : FontWeight.w500,
+                                color:
+                                    isSelected ? Colors.white : Colors.black87,
+                                fontWeight: isBoldCode
+                                    ? FontWeight.w900
+                                    : FontWeight.w500,
                                 fontSize: 13 * scale,
                               ),
                             ),
@@ -192,6 +198,15 @@ class Dropdowns extends StatelessWidget {
     Function(String) onSelect,
     double scale,
   ) {
+    final allPlants = plants;
+    final List<List<String>> plantRows = [];
+    for (int i = 0; i < allPlants.length; i += 4) {
+      plantRows.add(
+        allPlants.sublist(
+            i, (i + 4 > allPlants.length) ? allPlants.length : i + 4),
+      );
+    }
+
     return Container(
       margin: EdgeInsets.only(top: 3 * scale),
       padding: EdgeInsets.symmetric(horizontal: 4 * scale, vertical: 3 * scale),
@@ -208,7 +223,8 @@ class Dropdowns extends StatelessWidget {
             padding: EdgeInsets.only(left: 2 * scale, bottom: 2 * scale),
             child: Row(
               children: [
-                Icon(Icons.factory, size: 13 * scale, color: Colors.blueGrey.shade700),
+                Icon(Icons.factory,
+                    size: 13 * scale, color: Colors.blueGrey.shade700),
                 SizedBox(width: 4 * scale),
                 Text(
                   "Plant",
@@ -221,9 +237,10 @@ class Dropdowns extends StatelessWidget {
               ],
             ),
           ),
-          _buildPlantRow(["TTK", "A", "B", "C"], currentPlant, onSelect, scale),
-          SizedBox(height: 3 * scale),
-          _buildPlantRow(["D", "E", "F", "G"], currentPlant, onSelect, scale),
+          for (int r = 0; r < plantRows.length; r++) ...[
+            if (r > 0) SizedBox(height: 3 * scale),
+            _buildPlantRow(plantRows[r], currentPlant, onSelect, scale),
+          ]
         ],
       ),
     );
@@ -377,4 +394,3 @@ class Dropdowns extends StatelessWidget {
     );
   }
 }
-

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../database/database.dart';
 import '../utils/constants.dart';
+import '../widgets/report_navigation.dart';
+import 'gross.dart';
+import 'record.dart';
 
 class DailyReport extends StatefulWidget {
   const DailyReport({super.key});
@@ -44,8 +48,9 @@ class _DailyReportState extends State<DailyReport> {
       qa += toDouble(item["totalQA"] ?? item["totalQ.C"]) / 144;
       sample += toDouble(item["totalSample"]) / 144;
     }
-    good = truncateTo2(tested) - truncateTo2(reject) - truncateTo2(qa) - truncateTo2(sample);
+    good = truncateTo2(tested) - truncateTo2(reject) - truncateTo2(qa);
 
+    if (!mounted) return;
     setState(() {
       data = result;
       totalTested = truncateTo2(tested);
@@ -73,7 +78,10 @@ class _DailyReportState extends State<DailyReport> {
             fit: BoxFit.scaleDown,
             child: Text(
               title,
-              style: TextStyle(fontSize: 11 * scale, color: Colors.black54, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  fontSize: 11 * scale,
+                  color: Colors.black54,
+                  fontWeight: FontWeight.bold),
             ),
           ),
           SizedBox(height: 4 * scale),
@@ -105,10 +113,10 @@ class _DailyReportState extends State<DailyReport> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
-    double rejectPercent = totalTested == 0
-        ? 0
-        : truncateTo2((totalReject / totalTested) * 100);
+    double scale =
+        (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    double rejectPercent =
+        totalTested == 0 ? 0 : truncateTo2((totalReject / totalTested) * 100);
 
     return Scaffold(
       backgroundColor: const Color(0xffdddddd),
@@ -123,6 +131,26 @@ class _DailyReportState extends State<DailyReport> {
             onPressed: loadReport,
           ),
         ],
+      ),
+      bottomNavigationBar: ReportNavigationBar(
+        previousLabel: "Record",
+        nextLabel: "Gross",
+        onPrevious: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const RecordScreen(),
+            ),
+          );
+        },
+        onNext: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const GrossScreen(),
+            ),
+          );
+        },
       ),
       // Zoom Controls
       floatingActionButton: Column(
@@ -192,21 +220,36 @@ class _DailyReportState extends State<DailyReport> {
                         spacing: 4 * scale,
                         runSpacing: 6 * scale,
                         children: [
-                          reportBox("Tested Gross", formatTruncated2(totalTested), scale),
-                          reportBox("Good Gross", formatTruncated2(totalGood), scale),
-                          reportBox("Reject Gross", formatTruncated2(totalReject), scale),
-                          reportBox("Q.C Gross", formatTruncated2(totalQA), scale),
-                          reportBox("Reject %", "${formatTruncated2(rejectPercent)}%", scale),
+                          reportBox("Tested Gross",
+                              formatTruncated2(totalTested), scale),
+                          reportBox(
+                              "Good Gross", formatTruncated2(totalGood), scale),
+                          reportBox("Reject Gross",
+                              formatTruncated2(totalReject), scale),
+                          reportBox(
+                              "Q.C Gross", formatTruncated2(totalQA), scale),
+                          reportBox("Reject %",
+                              "${formatTruncated2(rejectPercent)}%", scale),
                         ],
                       );
                     }
                     return Row(
                       children: [
-                        Expanded(child: reportBox("Tested Gross", formatTruncated2(totalTested), scale)),
-                        Expanded(child: reportBox("Good Gross", formatTruncated2(totalGood), scale)),
-                        Expanded(child: reportBox("Reject Gross", formatTruncated2(totalReject), scale)),
-                        Expanded(child: reportBox("Q.C Gross", formatTruncated2(totalQA), scale)),
-                        Expanded(child: reportBox("Reject %", "${formatTruncated2(rejectPercent)}%", scale)),
+                        Expanded(
+                            child: reportBox("Tested Gross",
+                                formatTruncated2(totalTested), scale)),
+                        Expanded(
+                            child: reportBox("Good Gross",
+                                formatTruncated2(totalGood), scale)),
+                        Expanded(
+                            child: reportBox("Reject Gross",
+                                formatTruncated2(totalReject), scale)),
+                        Expanded(
+                            child: reportBox(
+                                "Q.C Gross", formatTruncated2(totalQA), scale)),
+                        Expanded(
+                            child: reportBox("Reject %",
+                                "${formatTruncated2(rejectPercent)}%", scale)),
                       ],
                     );
                   },
@@ -244,12 +287,13 @@ class _DailyReportState extends State<DailyReport> {
                       double reject = truncateTo2(
                         toDouble(item["totalReject"]) / 144,
                       );
-                      double qa = truncateTo2(toDouble(item["totalQA"] ?? item["totalQ.C"]) / 144);
+                      double qa = truncateTo2(
+                          toDouble(item["totalQA"] ?? item["totalQ.C"]) / 144);
                       double sample = truncateTo2(
                         toDouble(item["totalSample"]) / 144,
                       );
                       double good = truncateTo2(
-                        tested - (reject + qa + sample),
+                        tested - reject - qa,
                       );
                       double percent = tested == 0
                           ? 0

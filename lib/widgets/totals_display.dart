@@ -14,8 +14,10 @@ class TotalsDisplay extends StatelessWidget {
   }) {
     return Expanded(
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 3.5 * scale, vertical: 2 * scale),
-        padding: EdgeInsets.symmetric(vertical: 6 * scale, horizontal: 8 * scale),
+        margin:
+            EdgeInsets.symmetric(horizontal: 3.5 * scale, vertical: 2 * scale),
+        padding:
+            EdgeInsets.symmetric(vertical: 6 * scale, horizontal: 8 * scale),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10 * scale),

@@ -32,14 +32,16 @@ class _InputSheetState extends State<InputSheet> {
 
   Future<void> loadData() async {
     final data = await DatabaseHelper.instance.getAllProductions();
-    setState(() {
-      records = data;
-    });
+    if (mounted) {
+      setState(() {
+        records = data;
+      });
+    }
   }
 
   Future<void> deleteRecord(int id) async {
     await DatabaseHelper.instance.deleteProduction(id);
-    loadData();
+    await loadData();
   }
 
   Future<void> deleteAll(double scale) async {
@@ -51,11 +53,11 @@ class _InputSheetState extends State<InputSheet> {
             borderRadius: BorderRadius.circular(16 * scale),
           ),
           title: Text(
-            "Delete All Records?",
+            "Delete All Data?",
             style: TextStyle(fontSize: 18 * scale, fontWeight: FontWeight.bold),
           ),
           content: Text(
-            "All production data will be removed permanently.",
+            "Are you sure you want to delete all input data?",
             style: TextStyle(fontSize: 14 * scale),
           ),
           actions: [
@@ -83,7 +85,7 @@ class _InputSheetState extends State<InputSheet> {
 
     if (confirm == true) {
       await DatabaseHelper.instance.deleteAllProductions();
-      loadData();
+      await loadData();
     }
   }
 
@@ -106,11 +108,14 @@ class _InputSheetState extends State<InputSheet> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildShiftOption(ctx, "First", Icons.wb_sunny, Colors.orange.shade800, scale),
+              _buildShiftOption(
+                  ctx, "First", Icons.wb_sunny, Colors.orange.shade800, scale),
               SizedBox(height: 10 * scale),
-              _buildShiftOption(ctx, "Second", Icons.wb_twilight, Colors.blue.shade800, scale),
+              _buildShiftOption(ctx, "Second", Icons.wb_twilight,
+                  Colors.blue.shade800, scale),
               SizedBox(height: 10 * scale),
-              _buildShiftOption(ctx, "Night", Icons.nights_stay, Colors.indigo.shade900, scale),
+              _buildShiftOption(ctx, "Night", Icons.nights_stay,
+                  Colors.indigo.shade900, scale),
             ],
           ),
           actions: [
@@ -161,7 +166,8 @@ class _InputSheetState extends State<InputSheet> {
       return;
     }
 
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    double scale =
+        (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
     String? selectedShift = await _selectShiftDialog(scale);
     if (selectedShift == null || selectedShift.isEmpty) {
       return;
@@ -227,7 +233,9 @@ class _InputSheetState extends State<InputSheet> {
         ).showSnackBar(SnackBar(content: Text("Export failed: $e")));
       }
     } finally {
-      setState(() => isLoading = false);
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 
@@ -269,8 +277,7 @@ class _InputSheetState extends State<InputSheet> {
             int qa = int.tryParse(getVal(5)) ?? 0;
             int sample = int.tryParse(getVal(6)) ?? 0;
             int tested =
-                int.tryParse(getVal(7)) ??
-                (good + reject + qa + sample);
+                int.tryParse(getVal(7)) ?? (good + reject + qa + sample);
 
             Production newRecord = Production(
               machine: machine,
@@ -302,7 +309,9 @@ class _InputSheetState extends State<InputSheet> {
         ).showSnackBar(SnackBar(content: Text("Import failed. Error: $e")));
       }
     } finally {
-      setState(() => isLoading = false);
+      if (mounted) {
+        setState(() => isLoading = false);
+      }
     }
   }
 
@@ -320,7 +329,8 @@ class _InputSheetState extends State<InputSheet> {
   @override
   Widget build(BuildContext context) {
     // Apply userZoom to the screen scaling
-    double scale = (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
+    double scale =
+        (MediaQuery.of(context).size.width / 375).clamp(0.7, 1.3) * userZoom;
 
     return Scaffold(
       backgroundColor: const Color(0xffeeeeee),
@@ -427,7 +437,7 @@ class _InputSheetState extends State<InputSheet> {
                           ),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
+                              backgroundColor: Colors.red.shade700,
                               foregroundColor: Colors.white,
                               padding: EdgeInsets.symmetric(
                                 horizontal: 12 * scale,
@@ -466,8 +476,8 @@ class _InputSheetState extends State<InputSheet> {
                               child: DataTable(
                                 headingRowColor:
                                     WidgetStateProperty.resolveWith(
-                                      (states) => const Color(0xffdddddd),
-                                    ),
+                                  (states) => const Color(0xffdddddd),
+                                ),
                                 dataRowMinHeight: 35 * scale,
                                 dataRowMaxHeight: 45 * scale,
                                 headingRowHeight: 45 * scale,
@@ -505,14 +515,13 @@ class _InputSheetState extends State<InputSheet> {
 
                                   return DataRow(
                                     color:
-                                        WidgetStateProperty.resolveWith<
-                                          Color?
-                                        >((states) {
-                                          if (index % 2 == 0) {
-                                            return const Color(0xfffafafa);
-                                          }
-                                          return null;
-                                        }),
+                                        WidgetStateProperty.resolveWith<Color?>(
+                                            (states) {
+                                      if (index % 2 == 0) {
+                                        return const Color(0xfffafafa);
+                                      }
+                                      return null;
+                                    }),
                                     onSelectChanged: (value) {
                                       if (value == true) {
                                         Navigator.push(
